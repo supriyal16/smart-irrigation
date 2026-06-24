@@ -1,0 +1,12 @@
+soil_moisture,temperature,humidity,rainfall,soil_type,crop_type,irrigation
+15,35,40,0,Sandy,Maize,1
+30,28,60,5,Loam,Wheat,0
+22,32,55,0,Clay,Rice,1
+45,25,70,10,Loam,Soybean,0
+18,36,38,0,Sandy,Maize,1
+50,24,80,20,Clay,Rice,0
+12,37,35,0,Sandy,Cotton,1
+35,30,60,0,Loam,Wheat,0
+25,33,50,2,Clay,Rice,1
+40,27,65,15,Loam,Soybean,0
+

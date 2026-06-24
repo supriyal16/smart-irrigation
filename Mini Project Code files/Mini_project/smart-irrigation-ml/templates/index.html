@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Adaptive ML Framework for Smart Irrigation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-left">
+        <span class="nav-title">Smart Irrigation ML</span>
+    </div>
+    <div class="nav-right">
+        <a href="{{ url_for('index') }}" class="nav-link">Home / Train</a>
+        <a href="{{ url_for('predict') }}" class="nav-link">Prediction</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Visualizations</a>
+    </div>
+</nav>
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+        <h1>Adaptive Machine Learning Framework for Precision-Driven Smart Irrigation Optimisation</h1>
+        <p>
+            This mini-project demonstrates how machine learning can be used to optimise irrigation decisions
+            based on real-time environmental data such as soil moisture, temperature, humidity, rainfall,
+            soil type, and crop type.
+        </p>
+        <p>
+            The system uses a <strong>Random Forest Classifier</strong> to predict whether irrigation is needed (Yes/No),
+            and an adaptive rule-based layer estimates the <strong>water amount required</strong> and provides
+            <strong>smart irrigation suggestions</strong>.
+        </p>
+        <ul class="feature-list">
+            <li><strong>Dataset Upload & Training</strong> – Upload custom irrigation datasets and train the model.</li>
+            <li><strong>Manual Prediction</strong> – Enter real-time sensor values to get irrigation recommendations.</li>
+            <li><strong>Visualization Dashboard</strong> – Explore feature distributions and correlation patterns.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>1. Dataset Upload & Model Training</h2>
+        <p>
+            Upload a CSV file containing irrigation data. The system will validate the dataset and train
+            a Random Forest model.
+        </p>
+        <p class="small">
+            Required columns: <code>soil_moisture</code>, <code>temperature</code>, <code>humidity</code>,
+            <code>rainfall</code>, <code>soil_type</code>, <code>crop_type</code>, <code>irrigation</code>.
+        </p>
+
+        <form action="{{ url_for('upload_dataset') }}" method="post" enctype="multipart/form-data" class="form-inline">
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit" class="btn primary">Upload Dataset</button>
+        </form>
+
+        <div class="status-row">
+            <div class="status-badge {{ 'status-ok' if dataset_exists else 'status-bad' }}">
+                Dataset: {{ 'Available' if dataset_exists else 'Not found' }}
+            </div>
+            <div class="status-badge {{ 'status-ok' if model_exists else 'status-bad' }}">
+                Model: {{ 'Trained' if model_exists else 'Not trained' }}
+            </div>
+        </div>
+
+        <form action="{{ url_for('train_model_route') }}" method="post">
+            <button type="submit" class="btn secondary" {% if not dataset_exists %}disabled{% endif %}>
+                Train Model
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>2. Manual Irrigation Prediction</h2>
+        <p>
+            Enter environmental conditions below to get a predicted irrigation decision, estimated water
+            amount and smart recommendations.
+        </p>
+
+        <form action="{{ url_for('predict') }}" method="post" class="grid-form">
+            <div class="form-group">
+                <label for="soil_moisture">Soil Moisture (%)</label>
+                <input type="number" step="0.1" name="soil_moisture" id="soil_moisture" required>
+            </div>
+
+            <div class="form-group">
+                <label for="temperature">Temperature (°C)</label>
+                <input type="number" step="0.1" name="temperature" id="temperature" required>
+            </div>
+
+            <div class="form-group">
+                <label for="humidity">Humidity (%)</label>
+                <input type="number" step="0.1" name="humidity" id="humidity" required>
+            </div>
+
+            <div class="form-group">
+                <label for="rainfall">Rainfall (mm in last 24h)</label>
+                <input type="number" step="0.1" name="rainfall" id="rainfall" required>
+            </div>
+
+            <div class="form-group">
+                <label for="soil_type">Soil Type (optional)</label>
+                <select name="soil_type" id="soil_type">
+                    <option value="">Auto (default Loam)</option>
+                    <option value="Sandy">Sandy</option>
+                    <option value="Loam">Loam</option>
+                    <option value="Clay">Clay</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="crop_type">Crop Type (optional)</label>
+                <select name="crop_type" id="crop_type">
+                    <option value="">Auto (default Wheat)</option>
+                    <option value="Wheat">Wheat</option>
+                    <option value="Rice">Rice</option>
+                    <option value="Maize">Maize</option>
+                    <option value="Soybean">Soybean</option>
+                    <option value="Cotton">Cotton</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary">Predict Irrigation</button>
+                <a href="{{ url_for('dashboard') }}" class="btn ghost">View Visualization Dashboard</a>
+            </div>
+        </form>
+
+        {% if prediction_result %}
+        <div class="prediction-result">
+            <h3>Prediction Result</h3>
+            <div class="result-grid">
+                <div class="result-card">
+                    <span class="result-label">Irrigation Decision</span>
+                    <span class="result-value {{ 'yes' if prediction_result.irrigation_decision == 'Yes' else 'no' }}">
+                        {{ prediction_result.irrigation_decision }}
+                    </span>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">Water Amount Required</span>
+                    <span class="result-value">{{ prediction_result.water_amount_category }} (≈ {{ prediction_result.estimated_liters }} L)</span>
+                </div>
+                <div class="result-card full">
+                    <span class="result-label">Smart Irrigation Suggestion</span>
+                    <p class="suggestion-text">{{ prediction_result.suggestion }}</p>
+                </div>
+            </div>
+
+            <h4>Input Summary</h4>
+            <ul class="input-summary">
+                <li><strong>Soil Moisture:</strong> {{ prediction_result.inputs.soil_moisture }} %</li>
+                <li><strong>Temperature:</strong> {{ prediction_result.inputs.temperature }} °C</li>
+                <li><strong>Humidity:</strong> {{ prediction_result.inputs.humidity }} %</li>
+                <li><strong>Rainfall:</strong> {{ prediction_result.inputs.rainfall }} mm</li>
+                <li><strong>Soil Type:</strong> {{ prediction_result.inputs.soil_type }}</li>
+                <li><strong>Crop Type:</strong> {{ prediction_result.inputs.crop_type }}</li>
+            </ul>
+        </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer class="footer">
+    <p>Adaptive ML Framework for Precision-Driven Smart Irrigation Optimisation &mdash; CSE AI/ML Mini Project</p>
+</footer>
+</body>
+</html>
+

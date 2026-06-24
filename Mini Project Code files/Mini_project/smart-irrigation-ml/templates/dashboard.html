@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Irrigation – Visualization Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='charts.js') }}" defer></script>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-left">
+        <span class="nav-title">Smart Irrigation ML</span>
+    </div>
+    <div class="nav-right">
+        <a href="{{ url_for('index') }}" class="nav-link">Home / Train</a>
+        <a href="{{ url_for('predict') }}" class="nav-link">Prediction</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link active">Visualizations</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <h1>Visualization Dashboard</h1>
+        <p>
+            Explore how environmental features relate to irrigation decisions.
+            These charts are generated from your uploaded dataset and used by the Random Forest model.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>1. Soil Moisture Distribution</h2>
+        <p>This histogram shows how soil moisture values are distributed across the dataset.</p>
+        <canvas id="soilMoistureChart"></canvas>
+    </section>
+
+    <section class="card">
+        <h2>2. Temperature vs. Irrigation Requirement</h2>
+        <p>
+            This chart displays the average irrigation requirement (0–1) for different
+            temperature ranges. Higher values indicate more frequent irrigation.
+        </p>
+        <canvas id="tempIrrigationChart"></canvas>
+    </section>
+
+    <section class="card">
+        <h2>3. Humidity vs. Irrigation Decision</h2>
+        <p>
+            This chart displays the average irrigation requirement (0–1) for different
+            humidity ranges, helping to understand how humidity affects irrigation decisions.
+        </p>
+        <canvas id="humidityIrrigationChart"></canvas>
+    </section>
+
+    <section class="card">
+        <h2>4. Feature Correlation Heatmap</h2>
+        <p>
+            This heatmap shows the correlation between numeric features and the irrigation label,
+            highlighting which variables are most influential for the model.
+        </p>
+        <canvas id="correlationHeatmap"></canvas>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>Visualization Dashboard &mdash; Smart Irrigation ML Mini Project</p>
+</footer>
+
+<script>
+    window.CHART_DATA = {{ chart_data | tojson }};
+</script>
+</body>
+</html>
+
